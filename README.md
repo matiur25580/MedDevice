@@ -9,10 +9,15 @@ MedDevice is a manufacturer-focused platform concept for coordinating device rec
 - Runtime environment validation, structured logging with sensitive-field redaction, Helmet, explicit CORS and bounded request parsing.
 - Stable API error responses, liveness/readiness endpoints and platform capability metadata.
 - Responsive quality-operations dashboard shell, Dockerfiles, Docker Compose and GitHub Actions CI.
-- API foundation tests and architecture documentation.
+
+## Milestone 2 — Quality operations
+- Organization registration/login, salted scrypt password hashing, signed short-lived access tokens and role-based API authorization.
+- Tenant-scoped device registry, complaint intake/triage, investigation coordination, evidence references and CAPA lifecycle.
+- Validated lifecycle transitions, tenant-scoped audit events, pagination/filtering and workflow tests.
+- API reference and explicit security/regulatory limitations in docs/.
 
 ## Local development
-1. Copy .env.example to .env and adjust values if required.
+1. Copy .env.example to .env and adjust values if required. Set a strong AUTH_SECRET for non-demo environments.
 2. Start MongoDB with docker compose up -d mongodb, or provide your own MongoDB URI.
 3. Run npm install.
 4. Run npm run dev to start API and frontend concurrently.
@@ -29,4 +34,4 @@ Readiness: http://localhost:4000/health/ready
 - npm run build
 
 ## Product and regulatory boundaries
-This repository is an operational software prototype. The initial milestone does not implement regulated complaint handling, adverse-event reporting, device traceability, investigations, CAPA or regulatory submissions. Do not enter patient, reporter or other personal/clinical data. No regulatory compliance, ISO 13485 conformity, FDA/IMDRF reporting capability, validated QMS status or clinical safety claim is made.
+This repository is an operational software prototype. Use synthetic or pseudonymous records only; do not enter patient, reporter contact or clinical data. Evidence references are metadata only. No regulatory complaint/adverse-event determination or submission, FDA/MDR/IMDRF integration, validated QMS status, ISO 13485 conformity or clinical safety claim is made. Audit events are application append-oriented, not tamper-proof. Review docs/MILESTONE-2.md before deployment.
