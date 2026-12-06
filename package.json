@@ -1,0 +1,20 @@
+{
+  "name": "meddevice-platform",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev -w @meddevice/api\" \"npm run dev -w @meddevice/web\"",
+    "build": "npm run build -w @meddevice/api && npm run build -w @meddevice/web",
+    "typecheck": "npm run typecheck -w @meddevice/api && npm run typecheck -w @meddevice/web",
+    "test": "npm run test -w @meddevice/api",
+    "audit": "npm audit --omit=dev"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  }
+}
