@@ -37,3 +37,5 @@ Readiness: http://localhost:4000/health/ready
 This repository is an operational software prototype. Use synthetic or pseudonymous records only; do not enter patient, reporter contact or clinical data. Evidence references are metadata only. No regulatory complaint/adverse-event determination or submission, FDA/MDR/IMDRF integration, validated QMS status, ISO 13485 conformity or clinical safety claim is made. Audit events are application append-oriented, not tamper-proof. Review docs/MILESTONE-2.md before deployment.
 
 - **M3 — Post-market intelligence:** tenant-scoped complaint severity/status trends, device-level complaint counts, investigation/CAPA lifecycle summaries and overdue CAPA visibility.
+
+- **M4 — Vigilance assessment workflow:** complaint-linked, jurisdiction-specific human reportability review, rationale capture, follow-up planning and controlled closure.
