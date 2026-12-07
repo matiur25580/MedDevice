@@ -4,3 +4,4 @@ export const capaStatuses=["draft","approved","in_progress","effectiveness_revie
 const transitions:Record<string,Record<string,string[]>>={complaint:{received:["triaged"],triaged:["investigating","resolved"],investigating:["resolved"],resolved:["closed"]},investigation:{open:["evidence_review"],evidence_review:["finding_recorded"],finding_recorded:["completed"]},capa:{draft:["approved"],approved:["in_progress"],in_progress:["effectiveness_review"],effectiveness_review:["in_progress","closed"]}};
 export function canTransition(kind:"complaint"|"investigation"|"capa",from:string,to:string){return transitions[kind]?.[from]?.includes(to)??false;}
 export function assertTransition(kind:"complaint"|"investigation"|"capa",from:string,to:string){if(!canTransition(kind,from,to))throw new Error("INVALID_LIFECYCLE_TRANSITION");}
+export function escapeRegex(value:string){return value.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
