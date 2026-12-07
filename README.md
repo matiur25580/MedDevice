@@ -16,6 +16,11 @@ MedDevice is a manufacturer-focused platform concept for coordinating device rec
 - Validated lifecycle transitions, tenant-scoped audit events, pagination/filtering and workflow tests.
 - API reference and explicit security/regulatory limitations in docs/.
 
+## API and security documentation
+
+- [Implemented API reference](docs/API.md)
+- [Security test matrix and prioritized assurance gaps](docs/security-test-matrix.md)
+
 ## Local development
 1. Copy .env.example to .env and adjust values if required. Set a strong AUTH_SECRET for non-demo environments.
 2. Start MongoDB with docker compose up -d mongodb, or provide your own MongoDB URI.
