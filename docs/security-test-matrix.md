@@ -42,3 +42,11 @@ This matrix distinguishes automated evidence from outstanding assurance work. A 
 ## Validation
 
 Run `npm run typecheck`, `npm test`, `npm run audit` and `npm run build` at repository root. CI evidence applies only to the exact PR head commit. No deployment, regulatory submission, validated QMS status or compliance certification is implied.
+
+
+## Current-account authorization regression coverage
+
+- Protected requests resolve the account by both user ID and organization ID after validating the signed access token.
+- Current database roles are used for authorization, so downgrading a role immediately removes write permissions even when an older access token remains valid.
+- Deleting an account invalidates its previously issued access token on the next protected request.
+- CI provisions MongoDB 8 and runs these integration checks against a real database.
