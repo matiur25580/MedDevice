@@ -1,6 +1,7 @@
-import {describe,expect,it} from "vitest";
+import {afterAll,beforeAll,beforeEach,describe,expect,it} from "vitest";
 import request from "supertest";
 import {app} from "./app.js";
+import mongoose from "mongoose";
 import {canTransitionVigilanceAssessment} from "./routes.js";
 
 describe("MedDevice API foundation",()=>{
@@ -41,5 +42,57 @@ describe("MedDevice protected API access control",()=>{
     const r=await request(app).post("/api/v1/auth/register").send({organizationName:"x",name:"x",email:"invalid",password:"short"});
     expect(r.status).toBe(400);
     expect(r.body.error.code).toBe("VALIDATION_ERROR");
+  });
+});
+
+
+const mongoUri = process.env.MONGODB_URI;
+const mongoIntegration = mongoUri ? describe : describe.skip;
+
+mongoIntegration("MedDevice live authorization integration", () => {
+  beforeAll(async () => {
+    await mongoose.connect(mongoUri!);
+  });
+  beforeEach(async () => {
+    await mongoose.connection.dropDatabase();
+    await Promise.all(mongoose.modelNames().map((name) => mongoose.model(name).createIndexes()));
+  });
+  afterAll(async () => {
+    await mongoose.disconnect();
+  });
+
+  it("enforces the current database role and revokes access when the account is deleted", async () => {
+    const registration = await request(app).post("/api/v1/auth/register").send({
+      organizationName: "MedDevice Integration",
+      name: "Integration Owner",
+      email: `role-change-${Date.now()}@example.test`,
+      password: "MedDevice-Integration-Password-42!",
+    });
+    expect(registration.status).toBe(201);
+    const token = registration.body.accessToken as string;
+    const userId = registration.body.user.id as string;
+    const organizationId = registration.body.organization.id as string;
+    const users = mongoose.model("User");
+
+    await users.updateOne({ _id: userId, organizationId }, { $set: { role: "viewer" } });
+    const write = await request(app)
+      .post("/api/v1/devices")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ deviceCode: "ROLE-01", manufacturer: "Test", model: "Test Model" });
+    expect(write.status).toBe(403);
+    expect(write.body.error.code).toBe("FORBIDDEN");
+
+    const profile = await request(app)
+      .get("/api/v1/auth/me")
+      .set("Authorization", `Bearer ${token}`);
+    expect(profile.status).toBe(200);
+    expect(profile.body.user.role).toBe("viewer");
+
+    await users.deleteOne({ _id: userId, organizationId });
+    const revoked = await request(app)
+      .get("/api/v1/devices")
+      .set("Authorization", `Bearer ${token}`);
+    expect(revoked.status).toBe(401);
+    expect(revoked.body.error.code).toBe("SESSION_INVALID");
   });
 });
