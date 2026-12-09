@@ -7,7 +7,7 @@ This matrix distinguishes automated evidence from outstanding assurance work. A 
 | Area | Existing tests | Limitation |
 |---|---|---|
 | HTTP foundation | Liveness, readiness disconnected state, platform metadata, stable 404 and malformed JSON | No connected-database readiness integration test |
-| Authentication | Analytics and vigilance endpoints reject unauthenticated requests | Existing coverage was narrow; expanded route-level unauthenticated checks are added in this change |
+| Authentication | Route-level unauthenticated checks plus MongoDB-backed tests proving current database roles override stale token roles and deleted accounts lose access immediately | Refresh-token rotation/revocation and broader organization-membership administration remain unimplemented |
 | Vigilance workflow | Unit tests cover forward transitions and reject invalid transitions | Does not prove database persistence, tenant isolation or role matrix |
 | Domain lifecycle | Complaint, investigation and CAPA transition rules are implemented | Full lifecycle integration coverage remains incomplete |
 
@@ -17,7 +17,7 @@ This matrix distinguishes automated evidence from outstanding assurance work. A 
 - Two-organization isolation tests for devices, complaints, investigations, evidence references, CAPAs, analytics, vigilance assessments and audit events.
 - Role matrix for owner, quality_manager, investigator and viewer across every read/write endpoint, including owner/quality_manager-only decision, closure and audit operations.
 - Access-token expiry, tampering, malformed claims, secret rotation and role-claim downgrade tests.
-- Account deactivation/session invalidation and access-token revocation strategy; no revocation/refresh mechanism currently exists.
+- Refresh-token rotation/revocation and a managed multi-device session lifecycle remain unimplemented; current requests do re-check account existence and role in MongoDB.
 - Race/concurrency tests for complaint/investigation/CAPA/vigilance transitions and unique case/reference constraints.
 - Privacy and threat-model review before accepting any patient, reporter-identifying or clinical information; current intended boundary prohibits it.
 - Independent assessment of human reportability workflow and jurisdiction-specific SOPs before any regulatory use.
