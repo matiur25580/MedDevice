@@ -2,6 +2,7 @@ import {createHmac,randomBytes,scrypt as scryptCallback,timingSafeEqual} from "n
 import {promisify} from "node:util";
 import type {Request,Response,NextFunction} from "express";
 import {env} from "./config.js";
+import {User} from "./models.js";
 
 const scrypt=promisify(scryptCallback);
 const secret=env.AUTH_SECRET;
@@ -51,13 +52,20 @@ export function readToken(token:string):Principal|null{
 }
 
 declare global{namespace Express{interface Request{principal?:Principal}}}
-export function requireAuth(req:Request,res:Response,next:NextFunction){
+export async function requireAuth(req:Request,res:Response,next:NextFunction){
   const value=req.header("authorization")??"";
   const token=value.startsWith("Bearer ")?value.slice(7):"";
   const principal=readToken(token);
   if(!principal)return res.status(401).json({error:{code:"UNAUTHENTICATED",message:"A valid access token is required"}});
-  req.principal=principal;
-  next();
+  try {
+    const user=await User.findOne({_id:principal.userId,organizationId:principal.organizationId}).select("role").lean();
+    if(!user)return res.status(401).json({error:{code:"SESSION_INVALID",message:"Account is no longer available"}});
+    if(!roles.includes(user.role as Role))return res.status(403).json({error:{code:"FORBIDDEN",message:"Account role is not permitted"}});
+    req.principal={...principal,role:user.role as Role};
+    next();
+  } catch(error) {
+    next(error);
+  }
 }
 export function allowRoles(...allowed:Role[]){
   return(req:Request,res:Response,next:NextFunction)=>{
